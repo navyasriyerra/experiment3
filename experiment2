@@ -1,0 +1,64 @@
+sudo apt update
+sudo apt upgrade -y
+python3 --version
+pip3 --version
+sudo apt install nginx -y
+sudo systemctl status nginx
+sudo systemctl start nginx
+sudo systemctl enable nginx
+ in browser https://localhost/
+         you will see welcome to nginx page
+ 
+ 
+ 
+ 
+mkdir ~/flaskapp
+cd ~/flaskapp
+sudo apt install python3.10-venv -y
+python3 -m venv venv
+source venv/bin/activate
+(venv) rgukt-basar@navya-sri:~/flaskapp$ pip install flask gunicorn
+(venv) rgukt-basar@navya-sri:~/flaskapp$ nano app.py
+               from flask import Flask
+               app=Flask(__name__)
+               @app.route("/")
+               def home():
+                   return "Hello from Flask Backend!"
+               if __name__=="__main__":
+                   app.run(host="0.0.0.0",port=5000)
+(venv) rgukt-basar@navya-sri:~/flaskapp$ python3 app.py
+dont quit from this
+    in browser https://http://10.127.174.6:5000/
+        you will see the msg written in app.py
+
+
+
+gunicorn --bind 10.127.174.6:5000 app:app
+sudo nano etc/systemd/system/flaskapp.service
+
+       [Unit]
+       Description=Gunicorn instance for Flask app
+       After=network.target
+
+       [Service]
+       User=rgukt-basar
+       Group=www-data
+       WorkingDirectory=/home/rgukt-basar/flaskapp
+       Environment="PATH=/home/rgukt-basar/flaskapp/venv/bin"
+       ExecStart=/home/rgukt-basar/flaskapp/venv/bin/gunicorn --workers 3 --bind unix:/home/rgukt-basar/flaskapp/flaskapp.sock app:app
+       Restart=always
+
+       [Install]
+       WantedBy=multi-user.target
+       
+       for saving file before etc / should be kept
+       ctrl+o
+       enter
+       ctrl+x
+(venv) rgukt-basar@navya-sri:~/flaskapp$ sudo systemctl daemon-reload
+[sudo] password for rgukt-basar: 
+(venv) rgukt-basar@navya-sri:~/flaskapp$ sudo systemctl enable flaskapp
+Created symlink /etc/systemd/system/multi-user.target.wants/flaskapp.service → /etc/systemd/system/flaskapp.service.
+(venv) rgukt-basar@navya-sri:~/flaskapp$ sudo systemctl start flaskapp
+(venv) rgukt-basar@navya-sri:~/flaskapp$ sudo systemctl status flaskapp
+ls -l /home/rgukt-basar/flaskapp/flaskapp.sock
