@@ -1,3 +1,5 @@
 venv/
-__pycache__/\*.pvc
+__pycache__/
+*.pyc
+*.sock
 .env
